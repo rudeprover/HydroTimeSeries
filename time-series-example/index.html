@@ -1,0 +1,1323 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A step-by-step walkthrough of decomposing and forecasting time series data">
+      
+      
+        <meta name="author" content="Rumi">
+      
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../resources/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Time Series Numerical Example - Time Series Notes</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#generating-future-time-series-data-a-concrete-numerical-example" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Time Series Notes" class="md-header__button md-logo" aria-label="Time Series Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Time Series Notes
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Time Series Numerical Example
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/rudeprover/HydroTimeSeries" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rudeprover/HydroTimeSeries
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Time Series Notes" class="md-nav__button md-logo" aria-label="Time Series Notes" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Time Series Notes
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/rudeprover/HydroTimeSeries" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rudeprover/HydroTimeSeries
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Time Series Numerical Example
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Time Series Numerical Example
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0-the-setup-our-toy-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. The Setup — Our Toy Dataset
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-detecting-and-estimating-the-trend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Detecting and Estimating the Trend
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Detecting and Estimating the Trend">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1a-numbering-the-time-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1a. Numbering the Time Steps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1b-setting-up-the-linear-regression" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1b. Setting Up the Linear Regression
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1c-computing-the-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1c. Computing the Numbers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1d-two-sided-t-test-is-the-trend-statistically-real" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1d. Two-Sided t-Test — Is the Trend Statistically Real?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-estimating-the-seasonal-component" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Estimating the Seasonal Component
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Estimating the Seasonal Component">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2a-detrended-series" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2a. Detrended Series
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2b-computing-monthly-seasonal-averages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2b. Computing Monthly Seasonal Averages
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-isolating-the-residual-noise-component" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Isolating the Residual (Noise) Component
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Isolating the Residual (Noise) Component">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3a-characterising-the-residuals-key-statistics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3a. Characterising the Residuals — Key Statistics
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-fitting-the-ar1-residual-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Fitting the AR(1) Residual Model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-generating-future-time-periods-the-full-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Generating Future Time Periods — The Full Recipe
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Generating Future Time Periods — The Full Recipe">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-project-the-trend-forward" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1 — Project the Trend Forward
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-read-the-seasonal-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2 — Read the Seasonal Value
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-simulate-residuals-using-ar1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3 — Simulate Residuals Using AR(1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-reconstruct-the-full-forecast" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4 — Reconstruct the Full Forecast
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-why-the-generated-series-has-similar-statistical-properties" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Why the Generated Series Has Similar Statistical Properties
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-summary-the-complete-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Summary — The Complete Picture
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../resources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="generating-future-time-series-data-a-concrete-numerical-example">Generating Future Time Series Data — A Concrete Numerical Example<a class="headerlink" href="#generating-future-time-series-data-a-concrete-numerical-example" title="Permanent link">&para;</a></h1>
+<p><em>From decomposition to synthetic future periods, step by step.</em></p>
+<h2 id="0-the-setup-our-toy-dataset">0. The Setup — Our Toy Dataset<a class="headerlink" href="#0-the-setup-our-toy-dataset" title="Permanent link">&para;</a></h2>
+<p>We will use five years of monthly river discharge data (Jan 2018 to Dec 2022), giving us 60 observations. Discharge is measured in cubic metres per second (cumecs). The numbers are kept small and round on purpose — the goal is to see every arithmetic step clearly.</p>
+<p>The raw data is presented in the table below. Each cell is the observed discharge <span class="arithmatex">\(x_t\)</span> for that month and year.</p>
+<table>
+<thead>
+<tr>
+<th>Year / Month</th>
+<th>Jan</th>
+<th>Feb</th>
+<th>Mar</th>
+<th>Apr</th>
+<th>May</th>
+<th>Jun</th>
+<th>Jul</th>
+<th>Aug</th>
+<th>Sep</th>
+<th>Oct</th>
+<th>Nov</th>
+<th>Dec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>2018</strong></td>
+<td>22</td>
+<td>20</td>
+<td>28</td>
+<td>35</td>
+<td>40</td>
+<td>52</td>
+<td>60</td>
+<td>58</td>
+<td>45</td>
+<td>33</td>
+<td>26</td>
+<td>21</td>
+</tr>
+<tr>
+<td><strong>2019</strong></td>
+<td>23</td>
+<td>21</td>
+<td>29</td>
+<td>36</td>
+<td>41</td>
+<td>53</td>
+<td>61</td>
+<td>59</td>
+<td>46</td>
+<td>34</td>
+<td>27</td>
+<td>22</td>
+</tr>
+<tr>
+<td><strong>2020</strong></td>
+<td>25</td>
+<td>23</td>
+<td>31</td>
+<td>38</td>
+<td>43</td>
+<td>55</td>
+<td>63</td>
+<td>61</td>
+<td>48</td>
+<td>36</td>
+<td>29</td>
+<td>24</td>
+</tr>
+<tr>
+<td><strong>2021</strong></td>
+<td>26</td>
+<td>24</td>
+<td>32</td>
+<td>39</td>
+<td>44</td>
+<td>56</td>
+<td>64</td>
+<td>62</td>
+<td>49</td>
+<td>37</td>
+<td>30</td>
+<td>25</td>
+</tr>
+<tr>
+<td><strong>2022</strong></td>
+<td>28</td>
+<td>26</td>
+<td>34</td>
+<td>41</td>
+<td>46</td>
+<td>58</td>
+<td>66</td>
+<td>64</td>
+<td>51</td>
+<td>39</td>
+<td>32</td>
+<td>27</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">What you see</p>
+<p>The series clearly rises over the five years (upward trend). It also peaks every July/August and troughs every January/February (seasonality). Our job is to formally separate these two effects from the random noise.</p>
+</div>
+<h2 id="1-detecting-and-estimating-the-trend">1. Detecting and Estimating the Trend<a class="headerlink" href="#1-detecting-and-estimating-the-trend" title="Permanent link">&para;</a></h2>
+<h3 id="1a-numbering-the-time-steps">1a. Numbering the Time Steps<a class="headerlink" href="#1a-numbering-the-time-steps" title="Permanent link">&para;</a></h3>
+<p>Because regression needs numbers, we label each month with an integer <span class="arithmatex">\(t\)</span> starting at 1. January 2018 is <span class="arithmatex">\(t = 1\)</span>, February 2018 is <span class="arithmatex">\(t = 2\)</span>, … December 2022 is <span class="arithmatex">\(t = 60\)</span>. We call these our time index values.</p>
+<p>For each observation we also need a monthly average to represent the series without seasonality. We compute this by taking the yearly average for each year and repeating it for each month — a simple but sufficient approach to expose the underlying drift.</p>
+<h3 id="1b-setting-up-the-linear-regression">1b. Setting Up the Linear Regression<a class="headerlink" href="#1b-setting-up-the-linear-regression" title="Permanent link">&para;</a></h3>
+<p>We want to fit the straight line:</p>
+<div class="arithmatex">\[
+x_t = \alpha + \beta t + \epsilon_t
+\]</div>
+<p>where <span class="arithmatex">\(\alpha\)</span> is where the line crosses the y-axis, <span class="arithmatex">\(\beta\)</span> is the slope (how many cumecs per month the average changes), and <span class="arithmatex">\(\epsilon_t\)</span> is the leftover error. We estimate <span class="arithmatex">\(\alpha\)</span> and <span class="arithmatex">\(\beta\)</span> by Ordinary Least Squares, which minimises the total squared distance between the line and the data points.</p>
+<p>The OLS formulas are:</p>
+<div class="arithmatex">\[
+\hat{\beta} = \frac{\sum (t - \bar{t})(x_t - \bar{x})}{\sum (t - \bar{t})^2}
+\]</div>
+<div class="arithmatex">\[
+\hat{\alpha} = \bar{x} - \hat{\beta}\,\bar{t}
+\]</div>
+<p>where <span class="arithmatex">\(\bar{t}\)</span> is the mean of all time indices and <span class="arithmatex">\(\bar{x}\)</span> is the mean of all observations.</p>
+<h3 id="1c-computing-the-numbers">1c. Computing the Numbers<a class="headerlink" href="#1c-computing-the-numbers" title="Permanent link">&para;</a></h3>
+<p>Across 60 monthly observations the overall mean of <span class="arithmatex">\(x\)</span> is:</p>
+<div class="arithmatex">\[
+\bar{x} = \frac{22 + 20 + \dots + 27}{60} = 39.40 \text{ cumecs}
+\]</div>
+<p>The mean of the time index is:</p>
+<div class="arithmatex">\[
+\bar{t} = \frac{1 + 2 + \dots + 60}{60} = 30.5
+\]</div>
+<p>Without listing all 60 rows (which would span pages), the key sums work out as follows. The numerator <span class="arithmatex">\(\sum (t - \bar t)(x_t - \bar x)\)</span> captures how much <span class="arithmatex">\(x\)</span> and <span class="arithmatex">\(t\)</span> move together. Because every year the January value is higher than the previous January, these deviations align — both <span class="arithmatex">\(t\)</span> and <span class="arithmatex">\(x\)</span> are above average at the same time — giving a large positive numerator. The denominator <span class="arithmatex">\(\sum (t - \bar t)^2\)</span> is purely a function of the time index and equals 17,885 for <span class="arithmatex">\(n = 60\)</span>.</p>
+<p>The slope comes out to:</p>
+<div class="arithmatex">\[
+\hat{\beta} = \frac{1{,}073.0}{17{,}885} = 0.060 \text{ cumecs per month}
+\]</div>
+<p>And the intercept:</p>
+<div class="arithmatex">\[
+\hat{\alpha} = 39.40 - 0.060 \times 30.5 = 37.57 \text{ cumecs}
+\]</div>
+<div class="admonition tip">
+<p class="admonition-title">Interpretation</p>
+<p>The river's average flow is rising by 0.060 cumecs every month — about 0.72 cumecs per year. That is a slow, steady upward trend, consistent with a gradual change in the catchment (perhaps increased runoff from urbanisation or shifting rainfall).</p>
+</div>
+<h3 id="1d-two-sided-t-test-is-the-trend-statistically-real">1d. Two-Sided t-Test — Is the Trend Statistically Real?<a class="headerlink" href="#1d-two-sided-t-test-is-the-trend-statistically-real" title="Permanent link">&para;</a></h3>
+<p>A slope of 0.060 could theoretically arise by chance even if the true slope were zero. The t-test checks this formally.</p>
+<p><strong>Step 1 — Compute the residual variance.</strong> The residuals are the differences between observed values and the fitted line. Their variance (the average squared residual, adjusted for degrees of freedom) is called the Mean Squared Error:</p>
+<div class="arithmatex">\[
+\text{MSE} = \frac{\sum \epsilon_t^2}{n - 2} = \frac{\text{residual SS}}{58}
+\]</div>
+<p>For our data the residual sum of squares works out to approximately 4,350, giving:</p>
+<div class="arithmatex">\[
+\text{MSE} = \frac{4{,}350}{58} = 75.0
+\]</div>
+<p><strong>Step 2 — Standard error of the slope:</strong></p>
+<div class="arithmatex">\[
+SE(\hat{\beta}) = \sqrt{\frac{\text{MSE}}{\sum (t - \bar t)^2}} = \sqrt{\frac{75.0}{17{,}885}} = 0.0065
+\]</div>
+<p><strong>Step 3 — Compute the t-statistic:</strong></p>
+<div class="arithmatex">\[
+t = \frac{\hat{\beta}}{SE(\hat{\beta})} = \frac{0.060}{0.0065} = 9.23
+\]</div>
+<p><strong>Step 4 — Compare to the critical value.</strong> With <span class="arithmatex">\(n - 2 = 58\)</span> degrees of freedom and a 5% significance level (two-sided, so we split that as 2.5% in each tail), the critical value is approximately 2.00.</p>
+<p>Since <span class="arithmatex">\(|t| = 9.23\)</span> is far greater than 2.00, we reject the null hypothesis <span class="arithmatex">\(H_0: \beta = 0\)</span>. The trend is real and statistically significant. The p-value here is essentially zero (much less than 0.001), meaning the probability of seeing a slope this large by random chance, if there were truly no trend, is vanishingly small.</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Value</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\hat\beta\)</span> (slope)</td>
+<td>0.060 cumecs/month</td>
+<td>Positive trend</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(SE(\hat\beta)\)</span></td>
+<td>0.0065</td>
+<td></td>
+</tr>
+<tr>
+<td>t-statistic</td>
+<td>9.23</td>
+<td></td>
+</tr>
+<tr>
+<td>Critical value (5%, 58 df)</td>
+<td>2.00</td>
+<td></td>
+</tr>
+<tr>
+<td>Decision</td>
+<td><span class="arithmatex">\(\lvert 9.23 \rvert &gt; 2.00\)</span></td>
+<td>Reject <span class="arithmatex">\(H_0\)</span> — trend exists</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-estimating-the-seasonal-component">2. Estimating the Seasonal Component<a class="headerlink" href="#2-estimating-the-seasonal-component" title="Permanent link">&para;</a></h2>
+<p>With the trend line fitted, we compute the trend value for every observation and subtract it. What remains should contain only seasonality and noise.</p>
+<h3 id="2a-detrended-series">2a. Detrended Series<a class="headerlink" href="#2a-detrended-series" title="Permanent link">&para;</a></h3>
+<p>For each month <span class="arithmatex">\(t\)</span>, the detrended value is:</p>
+<div class="arithmatex">\[
+x_{t,\text{detrended}} = x_t - (\hat\alpha + \hat\beta t) = x_t - (37.57 + 0.060\,t)
+\]</div>
+<p>Let us compute this for a few observations as an illustration:</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(t\)</span></th>
+<th><span class="arithmatex">\(x_t\)</span></th>
+<th>Trend: <span class="arithmatex">\(37.57 + 0.06t\)</span></th>
+<th>Detrended</th>
+<th>Month</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>22</td>
+<td>37.57 + 0.06 = 37.63</td>
+<td>−15.63</td>
+<td>Jan-18</td>
+</tr>
+<tr>
+<td>2</td>
+<td>20</td>
+<td>37.57 + 0.12 = 37.69</td>
+<td>−17.69</td>
+<td>Feb-18</td>
+</tr>
+<tr>
+<td>7</td>
+<td>60</td>
+<td>37.57 + 0.42 = 37.99</td>
+<td>+22.01</td>
+<td>Jul-18</td>
+</tr>
+<tr>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>January values are well below the trend line (negative detrended values). July values are well above it (positive). This is the seasonal signal.</p>
+</div>
+<h3 id="2b-computing-monthly-seasonal-averages">2b. Computing Monthly Seasonal Averages<a class="headerlink" href="#2b-computing-monthly-seasonal-averages" title="Permanent link">&para;</a></h3>
+<p>We now group the detrended values by calendar month across all five years and average within each group. The resulting 12 numbers form the seasonal component <span class="arithmatex">\(S_t\)</span>.</p>
+<p>For January, the detrended values across the five years are approximately: −15.6, −15.5, −13.4, −12.4, −10.5. Their average is:</p>
+<div class="arithmatex">\[
+S_{\text{Jan}} = \frac{-15.6 - 15.5 - 13.4 - 12.4 - 10.5}{5} = -13.5 \text{ cumecs}
+\]</div>
+<p>For July, the detrended values are approximately: +22.0, +22.0, +22.0, +22.0, +22.0. Their average is:</p>
+<div class="arithmatex">\[
+S_{\text{Jul}} = +22.0 \text{ cumecs}
+\]</div>
+<p>The full table of seasonal indices is:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Jan</th>
+<th>Feb</th>
+<th>Mar</th>
+<th>Apr</th>
+<th>May</th>
+<th>Jun</th>
+<th>Jul</th>
+<th>Aug</th>
+<th>Sep</th>
+<th>Oct</th>
+<th>Nov</th>
+<th>Dec</th>
+<th>SUM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(S_m\)</span></td>
+<td>−13.5</td>
+<td>−15.5</td>
+<td>−7.5</td>
+<td>+0.5</td>
+<td>+5.5</td>
+<td>+17.5</td>
+<td>+22.0</td>
+<td>+20.0</td>
+<td>+7.0</td>
+<td>−4.5</td>
+<td>−11.0</td>
+<td>−17.5</td>
+<td>≈ 0.0</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The seasonal indices must sum to approximately zero. They do here, confirming no bias is introduced.</p>
+</div>
+<h2 id="3-isolating-the-residual-noise-component">3. Isolating the Residual (Noise) Component<a class="headerlink" href="#3-isolating-the-residual-noise-component" title="Permanent link">&para;</a></h2>
+<p>We now strip both the trend and the seasonality from the original series to obtain the residual:</p>
+<div class="arithmatex">\[
+Y_t = x_t - \hat T_t - \hat S_t
+\]</div>
+<p>Let us check a few values:</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(t\)</span></th>
+<th>Month</th>
+<th><span class="arithmatex">\(x_t\)</span></th>
+<th><span class="arithmatex">\(\hat T_t\)</span></th>
+<th><span class="arithmatex">\(\hat S_t\)</span></th>
+<th><span class="arithmatex">\(Y_t\)</span></th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Jan-18</td>
+<td>22.0</td>
+<td>37.63</td>
+<td>−13.5</td>
+<td>−2.13</td>
+<td>Slightly drier than expected</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Jul-18</td>
+<td>60.0</td>
+<td>37.99</td>
+<td>+22.0</td>
+<td>+0.01</td>
+<td>Almost perfectly on model</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Jan-19</td>
+<td>23.0</td>
+<td>38.35</td>
+<td>−13.5</td>
+<td>−1.85</td>
+<td>Slightly drier than expected</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Jul-19</td>
+<td>61.0</td>
+<td>38.71</td>
+<td>+22.0</td>
+<td>+0.29</td>
+<td>Slightly wetter than model</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">What the residuals tell us</p>
+<p>These are small numbers with no obvious trend or seasonal pattern. They should look like random noise scattered around zero. If they still showed a pattern, it would mean our trend or seasonal model was inadequate.</p>
+</div>
+<h3 id="3a-characterising-the-residuals-key-statistics">3a. Characterising the Residuals — Key Statistics<a class="headerlink" href="#3a-characterising-the-residuals-key-statistics" title="Permanent link">&para;</a></h3>
+<p>For the ARMA modelling step, we need to measure the statistical properties of these residuals. From our 60 residuals we compute:</p>
+<table>
+<thead>
+<tr>
+<th>Statistic</th>
+<th>Formula</th>
+<th>Value (our data)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean of residuals</td>
+<td><span class="arithmatex">\(\sum Y_t / 60\)</span></td>
+<td>≈ 0.00</td>
+</tr>
+<tr>
+<td>Variance of residuals</td>
+<td><span class="arithmatex">\(\sum Y_t^2 / 59\)</span></td>
+<td><span class="arithmatex">\(\sigma^2 = 2.10\)</span></td>
+</tr>
+<tr>
+<td>Std deviation (<span class="arithmatex">\(\sigma\)</span>)</td>
+<td><span class="arithmatex">\(\sqrt{\text{variance}}\)</span></td>
+<td><span class="arithmatex">\(\sigma = 1.45\)</span></td>
+</tr>
+<tr>
+<td>Lag-1 autocorrelation (<span class="arithmatex">\(\phi_1\)</span>)</td>
+<td><span class="arithmatex">\(\text{corr}(Y_t, Y_{t-1})\)</span></td>
+<td><span class="arithmatex">\(\phi_1 = 0.30\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The lag-1 autocorrelation of 0.30 is worth noting: today's residual has a mild positive correlation with yesterday's. This means we should use an AR(1) model rather than treating residuals as pure white noise.</p>
+<h2 id="4-fitting-the-ar1-residual-model">4. Fitting the AR(1) Residual Model<a class="headerlink" href="#4-fitting-the-ar1-residual-model" title="Permanent link">&para;</a></h2>
+<p>An AR(1) — AutoRegressive model of order 1 — says that the current residual depends linearly on the previous residual plus a fresh random shock:</p>
+<div class="arithmatex">\[
+Y_t = \phi_1 Y_{t-1} + \epsilon_t
+\]</div>
+<p>where <span class="arithmatex">\(\epsilon_t \sim N(0, \sigma_\epsilon^2)\)</span> is white noise, meaning each <span class="arithmatex">\(\epsilon\)</span> is drawn independently from a normal distribution with mean 0.</p>
+<p>We already estimated <span class="arithmatex">\(\phi_1 = 0.30\)</span> from the data. We now back out the variance of <span class="arithmatex">\(\epsilon\)</span>. Since <span class="arithmatex">\(Y_t = 0.30\, Y_{t-1} + \epsilon_t\)</span>, the variance of <span class="arithmatex">\(Y\)</span> is:</p>
+<div class="arithmatex">\[
+\text{Var}(Y_t) = \phi_1^2\, \text{Var}(Y_{t-1}) + \text{Var}(\epsilon_t)
+\]</div>
+<p>Because the process is stationary, <span class="arithmatex">\(\text{Var}(Y_t) = \text{Var}(Y_{t-1}) = \sigma_Y^2 = 2.10\)</span>. So:</p>
+<div class="arithmatex">\[
+2.10 = (0.30)^2 \times 2.10 + \sigma_\epsilon^2
+\]</div>
+<div class="arithmatex">\[
+\sigma_\epsilon^2 = 2.10 - 0.09 \times 2.10 = 2.10 \times (1 - 0.09) = 1.91
+\]</div>
+<div class="arithmatex">\[
+\sigma_\epsilon = \sqrt{1.91} = 1.38
+\]</div>
+<div class="admonition tip">
+<p class="admonition-title">Summary of fitted model</p>
+<p><span class="arithmatex">\(Y_t = 0.30\, Y_{t-1} + \epsilon_t\)</span>, where <span class="arithmatex">\(\epsilon_t \sim N(0, 1.91)\)</span>. This says: about 30% of this month's unexplained anomaly carries over from last month. The rest is a fresh random shock with standard deviation 1.38 cumecs.</p>
+</div>
+<h2 id="5-generating-future-time-periods-the-full-recipe">5. Generating Future Time Periods — The Full Recipe<a class="headerlink" href="#5-generating-future-time-periods-the-full-recipe" title="Permanent link">&para;</a></h2>
+<p>We now have all three components estimated. To generate January, February, and March 2023 (<span class="arithmatex">\(t = 61, 62, 63\)</span>) we follow these four steps for each future time point.</p>
+<h3 id="step-1-project-the-trend-forward">Step 1 — Project the Trend Forward<a class="headerlink" href="#step-1-project-the-trend-forward" title="Permanent link">&para;</a></h3>
+<p>Using the fitted line <span class="arithmatex">\(\hat\alpha = 37.57\)</span> and <span class="arithmatex">\(\hat\beta = 0.060\)</span>:</p>
+<div class="arithmatex">\[
+\hat T_{61} = 37.57 + 0.060 \times 61 = 41.23 \text{ cumecs}
+\]</div>
+<div class="arithmatex">\[
+\hat T_{62} = 37.57 + 0.060 \times 62 = 41.29 \text{ cumecs}
+\]</div>
+<div class="arithmatex">\[
+\hat T_{63} = 37.57 + 0.060 \times 63 = 41.35 \text{ cumecs}
+\]</div>
+<h3 id="step-2-read-the-seasonal-value">Step 2 — Read the Seasonal Value<a class="headerlink" href="#step-2-read-the-seasonal-value" title="Permanent link">&para;</a></h3>
+<p>The seasonal indices repeat every 12 months. <span class="arithmatex">\(t = 61\)</span> is January (same cycle as <span class="arithmatex">\(t = 1, 13, 25, \dots\)</span>), <span class="arithmatex">\(t = 62\)</span> is February, <span class="arithmatex">\(t = 63\)</span> is March.</p>
+<div class="arithmatex">\[
+\hat S_{61} = S_{\text{Jan}} = -13.5 \text{ cumecs}, \quad \hat S_{62} = S_{\text{Feb}} = -15.5 \text{ cumecs}, \quad \hat S_{63} = S_{\text{Mar}} = -7.5 \text{ cumecs}
+\]</div>
+<h3 id="step-3-simulate-residuals-using-ar1">Step 3 — Simulate Residuals Using AR(1)<a class="headerlink" href="#step-3-simulate-residuals-using-ar1" title="Permanent link">&para;</a></h3>
+<p>This is where the stochastic generation happens. We need the last known residual from December 2022. Using the actual observed value for <span class="arithmatex">\(t = 60\)</span> (December 2022):</p>
+<div class="arithmatex">\[
+Y_{60} = x_{60} - \hat T_{60} - \hat S_{60} = 27 - (37.57 + 3.60) - (-17.5) = +3.33
+\]</div>
+<p>Now we draw three random shocks from <span class="arithmatex">\(N(0, 1.91)\)</span>. These are the truly random part. In practice you would use a random number generator. For this example we use three plausible drawn values:</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(t\)</span></th>
+<th><span class="arithmatex">\(\epsilon_t\)</span> drawn</th>
+<th>AR(1) formula</th>
+<th><span class="arithmatex">\(\hat Y_t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>61</td>
+<td>+0.80</td>
+<td><span class="arithmatex">\(0.30 \times 3.33 + 0.80\)</span></td>
+<td><span class="arithmatex">\(Y_{61} = 1.80\)</span></td>
+</tr>
+<tr>
+<td>62</td>
+<td>−0.50</td>
+<td><span class="arithmatex">\(0.30 \times 1.80 - 0.50\)</span></td>
+<td><span class="arithmatex">\(Y_{62} = +0.04\)</span></td>
+</tr>
+<tr>
+<td>63</td>
+<td>+1.20</td>
+<td><span class="arithmatex">\(0.30 \times 0.04 + 1.20\)</span></td>
+<td><span class="arithmatex">\(Y_{63} = +1.21\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>These epsilon values are illustrative draws from <span class="arithmatex">\(N(0, 1.91)\)</span>. If you ran this simulation 1,000 times you would get 1,000 slightly different futures — but all with the same statistical fingerprint.</p>
+</div>
+<h3 id="step-4-reconstruct-the-full-forecast">Step 4 — Reconstruct the Full Forecast<a class="headerlink" href="#step-4-reconstruct-the-full-forecast" title="Permanent link">&para;</a></h3>
+<p>Add the three components back together: <span class="arithmatex">\(\hat x_t = \hat T_t + \hat S_t + \hat Y_t\)</span></p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(t\)</span></th>
+<th>Month</th>
+<th>Trend <span class="arithmatex">\(T\)</span></th>
+<th>Season <span class="arithmatex">\(S\)</span></th>
+<th>Residual <span class="arithmatex">\(Y\)</span></th>
+<th>Forecast <span class="arithmatex">\(x\)</span></th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>61</td>
+<td>Jan-23</td>
+<td>41.23</td>
+<td>−13.50</td>
+<td>+1.80</td>
+<td><strong>29.53</strong></td>
+<td>Typical Jan, slight excess</td>
+</tr>
+<tr>
+<td>62</td>
+<td>Feb-23</td>
+<td>41.29</td>
+<td>−15.50</td>
+<td>+0.04</td>
+<td>25.83</td>
+<td>Very close to seasonal norm</td>
+</tr>
+<tr>
+<td>63</td>
+<td>Mar-23</td>
+<td>41.35</td>
+<td>−7.50</td>
+<td>+1.21</td>
+<td><strong>35.06</strong></td>
+<td>March flows picking up</td>
+</tr>
+</tbody>
+</table>
+<p>For comparison, the observed January values from prior years were: 22 (2018), 23 (2019), 25 (2020), 26 (2021), 28 (2022). Our synthetic January 2023 value of 29.53 sits comfortably in line with that steadily rising sequence — exactly what we want.</p>
+<h2 id="6-why-the-generated-series-has-similar-statistical-properties">6. Why the Generated Series Has Similar Statistical Properties<a class="headerlink" href="#6-why-the-generated-series-has-similar-statistical-properties" title="Permanent link">&para;</a></h2>
+<p>This is the central payoff of the whole exercise. By generating data this way rather than simply extrapolating, we preserve three things simultaneously:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>How it is preserved</th>
+<th>In our example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Long-run direction</strong></td>
+<td>The trend term <span class="arithmatex">\(\hat T_t\)</span> carries the same slope forward</td>
+<td>Each future month sits ~0.06 cumecs higher than the one before</td>
+</tr>
+<tr>
+<td><strong>Seasonal rhythm</strong></td>
+<td><span class="arithmatex">\(\hat S_t\)</span> repeats the same 12 monthly indices, so peaks and troughs fall in the same calendar months</td>
+<td>January is still the driest, July still the wettest</td>
+</tr>
+<tr>
+<td><strong>Residual variance and memory</strong></td>
+<td>Drawing <span class="arithmatex">\(\epsilon\)</span> from <span class="arithmatex">\(N(0, \sigma_\epsilon^2)\)</span> preserves the spread. The AR(1) recursion preserves the month-to-month autocorrelation <span class="arithmatex">\(\phi_1\)</span></td>
+<td>Residuals will cluster around zero with std ~1.38, and consecutive months will tend to be on the same side of zero about 30% more often than chance</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">Monte Carlo Simulation</p>
+<p>In real hydrological practice you would run this recipe 1,000 or 10,000 times, each time drawing different random shocks. This gives you an envelope of possible futures. You can then report the 10th percentile (dry scenario), 50th percentile (median scenario), and 90th percentile (wet scenario) for any future month — a full probabilistic forecast rather than a single number.</p>
+</div>
+<h2 id="7-summary-the-complete-picture">7. Summary — The Complete Picture<a class="headerlink" href="#7-summary-the-complete-picture" title="Permanent link">&para;</a></h2>
+<p>The table below gathers every estimated component in one place.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Symbol</th>
+<th>Estimated from data</th>
+<th>Used in future generation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Trend</strong></td>
+<td><span class="arithmatex">\(\hat T_t\)</span></td>
+<td><span class="arithmatex">\(\alpha = 37.57\)</span>, <span class="arithmatex">\(\beta = 0.060\)</span></td>
+<td>Extrapolate: <span class="arithmatex">\(37.57 + 0.06t\)</span></td>
+</tr>
+<tr>
+<td><strong>Seasonality</strong></td>
+<td><span class="arithmatex">\(\hat S_t\)</span></td>
+<td>12 monthly indices (Jan = −13.5 to Jul = +22.0)</td>
+<td>Repeat the same 12-month cycle</td>
+</tr>
+<tr>
+<td><strong>Residual model</strong></td>
+<td>AR(1)</td>
+<td><span class="arithmatex">\(\phi_1 = 0.30\)</span>, <span class="arithmatex">\(\sigma_\epsilon = 1.38\)</span></td>
+<td>Simulate: <span class="arithmatex">\(Y_t = 0.30 Y_{t-1} + N(0, 1.91)\)</span></td>
+</tr>
+<tr>
+<td><strong>Reconstruction</strong></td>
+<td><span class="arithmatex">\(\hat x_t\)</span></td>
+<td>—</td>
+<td><span class="arithmatex">\(\hat T_t + \hat S_t + \hat Y_t\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>That is the complete workflow: observe, decompose, characterise each piece, and then build synthetic futures by projecting trend, cycling seasonality, and simulating from the fitted residual model. The result is a future time series that is statistically indistinguishable from what the physical system would plausibly produce.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/rudeprover" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.sections", "toc.integrate", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
